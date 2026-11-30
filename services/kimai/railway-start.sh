@@ -5,6 +5,12 @@ log() { echo "railway-start: $*"; }
 VAR=/opt/kimai/var
 STATE=$VAR/data/.railway
 
+# php:apache disables mpm_event in its image, but at Railway runtime the link can
+# come back ("More than one MPM loaded", STANDARD 8.42): re-assert prefork only.
+for m in mpm_event mpm_worker; do rm -f /etc/apache2/mods-enabled/$m.load /etc/apache2/mods-enabled/$m.conf; done
+[ -e /etc/apache2/mods-enabled/mpm_prefork.load ] || ln -sf ../mods-available/mpm_prefork.load /etc/apache2/mods-enabled/mpm_prefork.load
+[ -e /etc/apache2/mods-enabled/mpm_prefork.conf ] || ln -sf ../mods-available/mpm_prefork.conf /etc/apache2/mods-enabled/mpm_prefork.conf
+
 # Railway mounts an empty volume over /opt/kimai/var: seed it (never overwrite data).
 rm -rf "$VAR/lost+found"
 cp -an /opt/railway-var-skeleton/. "$VAR/"
