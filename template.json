@@ -1,0 +1,181 @@
+{
+  "name": "Kimai 2.74 Time Tracking (MySQL)",
+  "idSeed": "Kimai 2.74 Time Tracking (MySQL) / 2026-11-30",
+  "description": "Self-hosted time tracker with invoices and reports; admin preset.",
+  "category": "Other",
+  "tags": [
+    "kimai",
+    "time-tracking",
+    "timesheet",
+    "invoicing",
+    "mysql",
+    "self-hosted"
+  ],
+  "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kimai.svg",
+  "upstream": {
+    "repo": "kimai/kimai",
+    "version": "2.74.0",
+    "license": "AGPL-3.0",
+    "images": {
+      "kimai": "kimai/kimai2:2.74.0@sha256:66538f228da652fb14ae5ec4046af76472200acc10c4c1825cf5cba4a3607a2b (pushed 2026-11-28)",
+      "mysql": "mysql:8.4.13@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00"
+    },
+    "checked": "2026-11-30"
+  },
+  "services": {
+    "Kimai": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kimai.svg",
+      "source": {
+        "repo": "baranberkay96/kimai-railway",
+        "rootDirectory": "/services/kimai"
+      },
+      "startCommand": null,
+      "preDeployCommand": null,
+      "healthcheckPath": "/en/login",
+      "healthcheckTimeout": 900,
+      "restartPolicyType": "ALWAYS",
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": true,
+      "targetPort": 8001,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/opt/kimai/var"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8001",
+          "description": "Port Apache listens on inside the Kimai image.",
+          "required": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "mysql://${{MySQL.MYSQL_USER}}:${{MySQL.MYSQL_PASSWORD}}@${{MySQL.RAILWAY_PRIVATE_DOMAIN}}:3306/${{MySQL.MYSQL_DATABASE}}?charset=utf8mb4&serverVersion=8.4.0",
+          "description": "MySQL on the private network.",
+          "required": false
+        },
+        "APP_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdef0123456789\")}}",
+          "description": "Symfony secret for sessions and CSRF tokens.",
+          "required": false
+        },
+        "ADMINMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "E-mail of the 'admin' account (log in with the user name 'admin').",
+          "required": false
+        },
+        "ADMINPASS": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the 'admin' account (8+ characters), set on the first start.",
+          "required": false
+        },
+        "KIMAI_ADMIN_LOGIN_VERSION": {
+          "defaultValue": "1",
+          "description": "Raise by 1 and redeploy to re-apply ADMINPASS (password reset).",
+          "required": false
+        },
+        "TRUSTED_PROXIES": {
+          "defaultValue": "127.0.0.1,REMOTE_ADDR",
+          "description": "Trust Railway's edge so Kimai sees HTTPS and the client IP.",
+          "required": false
+        },
+        "TIMEZONE": {
+          "defaultValue": "UTC",
+          "description": "Default time zone (e.g. Europe/Berlin).",
+          "required": false
+        },
+        "memory_limit": {
+          "defaultValue": "512M",
+          "description": "PHP memory limit.",
+          "required": false
+        },
+        "MAILER_FROM": {
+          "defaultValue": "kimai@example.com",
+          "description": "Sender address for e-mails.",
+          "required": false
+        },
+        "MAILER_URL": {
+          "defaultValue": "null://null",
+          "description": "Mailer DSN, e.g. smtp://user:pass@host:587 (outbound SMTP needs Railway Pro). null://null disables mail.",
+          "required": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "20",
+          "description": "Grace period for open requests on redeploy.",
+          "required": false
+        }
+      }
+    },
+    "MySQL": {
+      "icon": "https://devicons.railway.app/i/mysql.svg",
+      "source": {
+        "image": "mysql:8.4.13@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00"
+      },
+      "startCommand": "docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance_schema=0 --innodb-buffer-pool-size=256M",
+      "preDeployCommand": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10,
+      "numReplicas": 1,
+      "cronSchedule": null,
+      "publicDomain": false,
+      "targetPort": null,
+      "tcpProxy": null,
+      "volume": {
+        "mountPath": "/var/lib/mysql"
+      },
+      "variables": {
+        "MYSQL_ROOT_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Root password (generated).",
+          "required": false
+        },
+        "MYSQL_DATABASE": {
+          "defaultValue": "kimai",
+          "description": "Database created on the first start.",
+          "required": false
+        },
+        "MYSQL_USER": {
+          "defaultValue": "kimai",
+          "description": "User created on the first start with all rights on MYSQL_DATABASE.",
+          "required": false
+        },
+        "MYSQL_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password of MYSQL_USER (generated).",
+          "required": false
+        },
+        "MYSQLHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private hostname of this database.",
+          "required": false
+        },
+        "MYSQLPORT": {
+          "defaultValue": "3306",
+          "description": "MySQL port.",
+          "required": false
+        },
+        "MYSQLUSER": {
+          "defaultValue": "${{MYSQL_USER}}",
+          "description": "User for Kimai and Railway's Data tab.",
+          "required": false
+        },
+        "MYSQLPASSWORD": {
+          "defaultValue": "${{MYSQL_PASSWORD}}",
+          "description": "Password for Kimai and Railway's Data tab.",
+          "required": false
+        },
+        "MYSQLDATABASE": {
+          "defaultValue": "${{MYSQL_DATABASE}}",
+          "description": "Database for Kimai and Railway's Data tab.",
+          "required": false
+        },
+        "MYSQL_URL": {
+          "defaultValue": "mysql://${{MYSQL_USER}}:${{MYSQL_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:3306/${{MYSQL_DATABASE}}",
+          "description": "Private connection URL.",
+          "required": false
+        }
+      }
+    }
+  }
+}
